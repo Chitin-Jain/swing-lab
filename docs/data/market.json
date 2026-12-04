@@ -1,655 +1,655 @@
 {
- "as_of": "2026-12-03",
+ "as_of": "2026-12-04",
  "source": "NSE daily price file (EQ series)",
- "generated_at": "2026-12-03T22:13+05:30",
+ "generated_at": "2026-12-04T21:04+05:30",
  "liquid_universe": 1207,
  "min_daily_value_cr": 5,
- "total_traded_value_cr": 107945.6,
- "closing_52w_highs": 62,
- "closing_52w_lows": 19,
+ "total_traded_value_cr": 109826.5,
+ "closing_52w_highs": 63,
+ "closing_52w_lows": 21,
  "periods": {
   "1D": {
-   "from": "2026-12-02",
-   "advances": 573,
-   "declines": 627,
+   "from": "2026-12-03",
+   "advances": 489,
+   "declines": 712,
    "gainers": [
     {
-     "symbol": "SOLEX",
-     "close": 715.6,
-     "change_pct": 20.0,
-     "traded_cr": 77.2
+     "symbol": "SAKSOFT",
+     "close": 141.27,
+     "change_pct": 19.99,
+     "traded_cr": 272.6
     },
     {
-     "symbol": "KITEX",
-     "close": 183.9,
-     "change_pct": 14.79,
-     "traded_cr": 1124.4
+     "symbol": "OLAELEC",
+     "close": 34.11,
+     "change_pct": 18.27,
+     "traded_cr": 2338.0
     },
     {
-     "symbol": "MARSONS",
-     "close": 173.36,
-     "change_pct": 14.36,
-     "traded_cr": 419.4
+     "symbol": "QUICKHEAL",
+     "close": 169.31,
+     "change_pct": 14.41,
+     "traded_cr": 222.0
     },
     {
-     "symbol": "SKMEGGPROD",
-     "close": 244.67,
-     "change_pct": 13.74,
-     "traded_cr": 417.2
+     "symbol": "SYNCOMF",
+     "close": 29.95,
+     "change_pct": 11.88,
+     "traded_cr": 434.5
     },
     {
-     "symbol": "EXICOM",
-     "close": 140.76,
-     "change_pct": 13.54,
-     "traded_cr": 192.3
+     "symbol": "CARRARO",
+     "close": 572.9,
+     "change_pct": 10.3,
+     "traded_cr": 647.9
     },
     {
-     "symbol": "KECL",
-     "close": 125.48,
-     "change_pct": 13.16,
-     "traded_cr": 196.7
+     "symbol": "EMUDHRA",
+     "close": 442.65,
+     "change_pct": 9.99,
+     "traded_cr": 40.5
     },
     {
-     "symbol": "SHIPROCKET",
-     "close": 124.3,
-     "change_pct": 10.23,
-     "traded_cr": 385.9
+     "symbol": "MOL",
+     "close": 55.62,
+     "change_pct": 9.88,
+     "traded_cr": 197.0
     },
     {
-     "symbol": "HAPPSTMNDS",
-     "close": 308.6,
-     "change_pct": 10.0,
-     "traded_cr": 1511.4
+     "symbol": "COFFEEDAY",
+     "close": 30.21,
+     "change_pct": 9.18,
+     "traded_cr": 129.2
     },
     {
-     "symbol": "OAL",
-     "close": 502.2,
-     "change_pct": 9.25,
-     "traded_cr": 149.6
+     "symbol": "TRIVENI",
+     "close": 265.84,
+     "change_pct": 8.98,
+     "traded_cr": 116.2
     },
     {
-     "symbol": "SHAKTIPUMP",
-     "close": 382.75,
-     "change_pct": 8.74,
-     "traded_cr": 1752.1
+     "symbol": "KSHINTL",
+     "close": 1107.9,
+     "change_pct": 8.62,
+     "traded_cr": 1127.2
     }
    ],
    "losers": [
     {
-     "symbol": "SURAKSHA",
-     "close": 297.3,
-     "change_pct": -8.64,
-     "traded_cr": 532.1
-    },
-    {
-     "symbol": "CROMPTON",
-     "close": 193.57,
-     "change_pct": -8.61,
-     "traded_cr": 588.8
-    },
-    {
-     "symbol": "DCBBANK",
-     "close": 205.05,
-     "change_pct": -8.6,
-     "traded_cr": 67.7
-    },
-    {
-     "symbol": "VADILALIND",
-     "close": 7241.0,
+     "symbol": "MANAKCOAT",
+     "close": 157.14,
      "change_pct": -7.75,
-     "traded_cr": 30.4
+     "traded_cr": 15.5
     },
     {
-     "symbol": "STEAMHOUSE",
-     "close": 167.88,
-     "change_pct": -6.93,
-     "traded_cr": 44.8
+     "symbol": "HIMATSEIDE",
+     "close": 59.95,
+     "change_pct": -7.04,
+     "traded_cr": 8.9
     },
     {
-     "symbol": "SOUTHBANK",
-     "close": 54.46,
-     "change_pct": -6.54,
-     "traded_cr": 117.7
+     "symbol": "TPLPLASTEH",
+     "close": 81.81,
+     "change_pct": -6.61,
+     "traded_cr": 2.4
     },
     {
-     "symbol": "SYNCOMF",
-     "close": 26.77,
-     "change_pct": -6.33,
-     "traded_cr": 137.5
+     "symbol": "KAYNES",
+     "close": 2747.0,
+     "change_pct": -6.56,
+     "traded_cr": 969.2
     },
     {
-     "symbol": "SGMART",
-     "close": 761.6,
-     "change_pct": -6.26,
-     "traded_cr": 101.5
-    },
-    {
-     "symbol": "KARURVYSYA",
-     "close": 332.0,
+     "symbol": "VAIBHAVGBL",
+     "close": 149.97,
      "change_pct": -5.87,
-     "traded_cr": 321.9
+     "traded_cr": 17.3
     },
     {
-     "symbol": "SWIGGY",
-     "close": 181.76,
-     "change_pct": -5.83,
-     "traded_cr": 539.7
+     "symbol": "CUB",
+     "close": 212.5,
+     "change_pct": -5.72,
+     "traded_cr": 331.4
+    },
+    {
+     "symbol": "EXICOM",
+     "close": 133.6,
+     "change_pct": -5.09,
+     "traded_cr": 18.8
+    },
+    {
+     "symbol": "CYIENTDLM",
+     "close": 834.55,
+     "change_pct": -5.08,
+     "traded_cr": 15.4
+    },
+    {
+     "symbol": "PASHUPATI",
+     "close": 28.19,
+     "change_pct": -4.99,
+     "traded_cr": 0.5
+    },
+    {
+     "symbol": "MILKYMIST",
+     "close": 346.7,
+     "change_pct": -4.99,
+     "traded_cr": 75.4
     }
    ]
   },
   "1W": {
-   "from": "2026-11-26",
-   "advances": 705,
-   "declines": 489,
+   "from": "2026-11-27",
+   "advances": 654,
+   "declines": 545,
    "gainers": [
     {
      "symbol": "KITEX",
-     "close": 183.9,
-     "change_pct": 49.74,
-     "traded_cr": 1124.4
+     "close": 185.11,
+     "change_pct": 44.63,
+     "traded_cr": 601.3
+    },
+    {
+     "symbol": "EMUDHRA",
+     "close": 442.65,
+     "change_pct": 25.86,
+     "traded_cr": 40.5
+    },
+    {
+     "symbol": "SYNCOMF",
+     "close": 29.95,
+     "change_pct": 24.79,
+     "traded_cr": 434.5
     },
     {
      "symbol": "HEGAM",
-     "close": 359.65,
-     "change_pct": 27.99,
-     "traded_cr": 645.8
+     "close": 353.8,
+     "change_pct": 23.8,
+     "traded_cr": 382.8
+    },
+    {
+     "symbol": "ARFIN",
+     "close": 113.82,
+     "change_pct": 22.62,
+     "traded_cr": 55.9
     },
     {
      "symbol": "MTARTECH",
-     "close": 7026.0,
-     "change_pct": 24.28,
-     "traded_cr": 208.9
+     "close": 7019.0,
+     "change_pct": 21.01,
+     "traded_cr": 203.8
+    },
+    {
+     "symbol": "RATNAVEER",
+     "close": 480.05,
+     "change_pct": 20.52,
+     "traded_cr": 257.5
     },
     {
      "symbol": "MACPOWER",
-     "close": 2504.8,
-     "change_pct": 23.76,
-     "traded_cr": 15.6
+     "close": 2501.4,
+     "change_pct": 20.13,
+     "traded_cr": 10.7
     },
     {
-     "symbol": "KECL",
-     "close": 125.48,
-     "change_pct": 22.23,
-     "traded_cr": 196.7
+     "symbol": "SAKSOFT",
+     "close": 141.27,
+     "change_pct": 19.77,
+     "traded_cr": 272.6
     },
     {
-     "symbol": "GMMPFAUDLR",
-     "close": 1510.7,
-     "change_pct": 20.94,
-     "traded_cr": 55.0
-    },
-    {
-     "symbol": "SOLEX",
-     "close": 715.6,
-     "change_pct": 20.68,
-     "traded_cr": 77.2
-    },
-    {
-     "symbol": "HIMATSEIDE",
-     "close": 64.49,
-     "change_pct": 20.56,
-     "traded_cr": 6.0
-    },
-    {
-     "symbol": "IDEAFORGE",
-     "close": 880.15,
-     "change_pct": 20.38,
-     "traded_cr": 75.7
-    },
-    {
-     "symbol": "KARAMTARA",
-     "close": 416.05,
-     "change_pct": 20.35,
-     "traded_cr": 81.8
-    }
-   ],
-   "losers": [
-    {
-     "symbol": "JWL",
-     "close": 203.76,
-     "change_pct": -14.63,
-     "traded_cr": 43.1
-    },
-    {
-     "symbol": "SGMART",
-     "close": 761.6,
-     "change_pct": -13.56,
-     "traded_cr": 101.5
-    },
-    {
-     "symbol": "SRIT",
-     "close": 113.35,
-     "change_pct": -12.26,
-     "traded_cr": 3.3
-    },
-    {
-     "symbol": "J&KBANK",
-     "close": 145.63,
-     "change_pct": -10.56,
-     "traded_cr": 34.9
-    },
-    {
-     "symbol": "KARURVYSYA",
-     "close": 332.0,
-     "change_pct": -10.27,
-     "traded_cr": 321.9
-    },
-    {
-     "symbol": "CROMPTON",
-     "close": 193.57,
-     "change_pct": -10.22,
-     "traded_cr": 588.8
-    },
-    {
-     "symbol": "CRYSTALCP",
-     "close": 250.72,
-     "change_pct": -9.76,
-     "traded_cr": 14.7
-    },
-    {
-     "symbol": "DCBBANK",
-     "close": 205.05,
-     "change_pct": -9.74,
-     "traded_cr": 67.7
-    },
-    {
-     "symbol": "CEMPRO",
-     "close": 1287.5,
-     "change_pct": -9.65,
-     "traded_cr": 24.0
-    },
-    {
-     "symbol": "OLAELEC",
-     "close": 28.84,
-     "change_pct": -9.48,
-     "traded_cr": 194.9
-    }
-   ]
-  },
-  "1M": {
-   "from": "2026-11-03",
-   "advances": 790,
-   "declines": 398,
-   "gainers": [
-    {
-     "symbol": "HMAAGRO",
-     "close": 44.05,
-     "change_pct": 75.57,
-     "traded_cr": 81.0
-    },
-    {
-     "symbol": "GREAVESCOT",
-     "close": 347.8,
-     "change_pct": 75.51,
-     "traded_cr": 193.3
-    },
-    {
-     "symbol": "STYLEBAAZA",
-     "close": 551.4,
-     "change_pct": 53.51,
-     "traded_cr": 102.6
-    },
-    {
-     "symbol": "THOMASCOOK",
-     "close": 132.52,
-     "change_pct": 51.43,
-     "traded_cr": 117.9
-    },
-    {
-     "symbol": "HEGAM",
-     "close": 359.65,
-     "change_pct": 49.44,
-     "traded_cr": 645.8
-    },
-    {
-     "symbol": "HINDOILEXP",
-     "close": 220.31,
-     "change_pct": 45.46,
-     "traded_cr": 5.4
-    },
-    {
-     "symbol": "ICIL",
-     "close": 678.8,
-     "change_pct": 45.4,
-     "traded_cr": 60.9
-    },
-    {
-     "symbol": "AONESTEELS",
-     "close": 531.55,
-     "change_pct": 43.86,
-     "traded_cr": 352.2
-    },
-    {
-     "symbol": "KALAMANDIR",
-     "close": 96.53,
-     "change_pct": 42.9,
-     "traded_cr": 10.4
-    },
-    {
-     "symbol": "SPORTKING",
-     "close": 268.35,
-     "change_pct": 41.45,
-     "traded_cr": 13.1
+     "symbol": "KRISHNADEF",
+     "close": 1525.4,
+     "change_pct": 18.75,
+     "traded_cr": 112.8
     }
    ],
    "losers": [
     {
      "symbol": "PASHUPATI",
-     "close": 29.67,
-     "change_pct": -60.1,
-     "traded_cr": 0.3
+     "close": 28.19,
+     "change_pct": -14.5,
+     "traded_cr": 0.5
     },
     {
-     "symbol": "SHANTIGOLD",
-     "close": 214.26,
-     "change_pct": -27.9,
-     "traded_cr": 16.0
+     "symbol": "SRIT",
+     "close": 113.19,
+     "change_pct": -12.18,
+     "traded_cr": 2.0
     },
     {
-     "symbol": "APLAPOLLO",
-     "close": 1575.0,
-     "change_pct": -26.84,
-     "traded_cr": 646.1
+     "symbol": "SGMART",
+     "close": 803.45,
+     "change_pct": -12.01,
+     "traded_cr": 259.0
     },
     {
-     "symbol": "PIIND",
-     "close": 1646.4,
-     "change_pct": -24.65,
-     "traded_cr": 181.1
+     "symbol": "KARURVYSYA",
+     "close": 327.5,
+     "change_pct": -11.75,
+     "traded_cr": 263.6
     },
     {
-     "symbol": "EBGNG",
-     "close": 524.65,
-     "change_pct": -23.65,
-     "traded_cr": 12.4
+     "symbol": "WAAREERTL",
+     "close": 729.15,
+     "change_pct": -11.69,
+     "traded_cr": 18.5
+    },
+    {
+     "symbol": "SOLARWORLD",
+     "close": 108.42,
+     "change_pct": -10.81,
+     "traded_cr": 2.5
+    },
+    {
+     "symbol": "J&KBANK",
+     "close": 148.68,
+     "change_pct": -10.64,
+     "traded_cr": 38.2
     },
     {
      "symbol": "RATEGAIN",
-     "close": 626.4,
-     "change_pct": -23.63,
-     "traded_cr": 35.2
+     "close": 610.2,
+     "change_pct": -10.49,
+     "traded_cr": 20.4
+    },
+    {
+     "symbol": "SSWL",
+     "close": 439.95,
+     "change_pct": -9.98,
+     "traded_cr": 16.9
+    },
+    {
+     "symbol": "FISCHER",
+     "close": 23.99,
+     "change_pct": -9.64,
+     "traded_cr": 2.6
+    }
+   ]
+  },
+  "1M": {
+   "from": "2026-11-04",
+   "advances": 684,
+   "declines": 507,
+   "gainers": [
+    {
+     "symbol": "GREAVESCOT",
+     "close": 345.15,
+     "change_pct": 67.65,
+     "traded_cr": 160.3
+    },
+    {
+     "symbol": "HMAAGRO",
+     "close": 43.67,
+     "change_pct": 53.39,
+     "traded_cr": 45.4
+    },
+    {
+     "symbol": "THOMASCOOK",
+     "close": 132.81,
+     "change_pct": 48.03,
+     "traded_cr": 20.5
+    },
+    {
+     "symbol": "STYLEBAAZA",
+     "close": 555.35,
+     "change_pct": 47.6,
+     "traded_cr": 146.6
+    },
+    {
+     "symbol": "SYNCOMF",
+     "close": 29.95,
+     "change_pct": 45.67,
+     "traded_cr": 434.5
+    },
+    {
+     "symbol": "SUNSHINE",
+     "close": 553.0,
+     "change_pct": 40.93,
+     "traded_cr": 26.7
+    },
+    {
+     "symbol": "HINDOILEXP",
+     "close": 218.71,
+     "change_pct": 40.52,
+     "traded_cr": 11.6
+    },
+    {
+     "symbol": "KITEX",
+     "close": 185.11,
+     "change_pct": 37.53,
+     "traded_cr": 601.3
+    },
+    {
+     "symbol": "ARIS",
+     "close": 202.25,
+     "change_pct": 37.23,
+     "traded_cr": 34.1
+    },
+    {
+     "symbol": "SPORTKING",
+     "close": 259.1,
+     "change_pct": 35.95,
+     "traded_cr": 8.6
+    }
+   ],
+   "losers": [
+    {
+     "symbol": "PASHUPATI",
+     "close": 28.19,
+     "change_pct": -57.88,
+     "traded_cr": 0.5
+    },
+    {
+     "symbol": "EBGNG",
+     "close": 521.25,
+     "change_pct": -28.49,
+     "traded_cr": 12.2
+    },
+    {
+     "symbol": "APLAPOLLO",
+     "close": 1587.7,
+     "change_pct": -27.83,
+     "traded_cr": 626.8
+    },
+    {
+     "symbol": "PIIND",
+     "close": 1616.8,
+     "change_pct": -26.07,
+     "traded_cr": 199.3
     },
     {
      "symbol": "DCAL",
-     "close": 116.56,
-     "change_pct": -22.85,
-     "traded_cr": 4.5
+     "close": 115.21,
+     "change_pct": -25.58,
+     "traded_cr": 10.9
     },
     {
-     "symbol": "CAMLINFINE",
-     "close": 71.2,
-     "change_pct": -22.08,
-     "traded_cr": 2.7
+     "symbol": "SHANKESH",
+     "close": 71.78,
+     "change_pct": -23.3,
+     "traded_cr": 3.8
+    },
+    {
+     "symbol": "RATEGAIN",
+     "close": 610.2,
+     "change_pct": -23.26,
+     "traded_cr": 20.4
     },
     {
      "symbol": "TCIEXP",
-     "close": 387.35,
-     "change_pct": -22.06,
-     "traded_cr": 1.5
+     "close": 386.45,
+     "change_pct": -22.92,
+     "traded_cr": 1.4
     },
     {
-     "symbol": "IONEXCHANG",
-     "close": 264.2,
-     "change_pct": -21.97,
-     "traded_cr": 6.5
+     "symbol": "PFOCUS",
+     "close": 235.88,
+     "change_pct": -22.8,
+     "traded_cr": 75.9
+    },
+    {
+     "symbol": "SUPRIYA",
+     "close": 665.0,
+     "change_pct": -22.67,
+     "traded_cr": 12.1
     }
    ]
   },
   "3M": {
    "from": "2026-09-04",
-   "advances": 442,
-   "declines": 695,
+   "advances": 435,
+   "declines": 701,
    "gainers": [
     {
      "symbol": "CCAVENUE",
-     "close": 124.07,
-     "change_pct": 690.25,
-     "traded_cr": 11.7
+     "close": 126.64,
+     "change_pct": 706.62,
+     "traded_cr": 18.3
     },
     {
      "symbol": "HMAAGRO",
-     "close": 44.05,
-     "change_pct": 111.37,
-     "traded_cr": 81.0
+     "close": 43.67,
+     "change_pct": 109.55,
+     "traded_cr": 45.4
     },
     {
      "symbol": "AHCL",
-     "close": 28.86,
-     "change_pct": 84.06,
-     "traded_cr": 19.3
+     "close": 28.14,
+     "change_pct": 79.46,
+     "traded_cr": 21.3
     },
     {
      "symbol": "GREAVESCOT",
-     "close": 347.8,
-     "change_pct": 77.85,
-     "traded_cr": 193.3
+     "close": 345.15,
+     "change_pct": 76.49,
+     "traded_cr": 160.3
     },
     {
      "symbol": "RAYMOND",
-     "close": 1313.9,
-     "change_pct": 77.35,
-     "traded_cr": 73.2
-    },
-    {
-     "symbol": "SBC",
-     "close": 71.39,
-     "change_pct": 56.01,
-     "traded_cr": 76.8
-    },
-    {
-     "symbol": "ARIS",
-     "close": 200.43,
-     "change_pct": 55.9,
-     "traded_cr": 37.4
-    },
-    {
-     "symbol": "IGIL",
-     "close": 500.15,
-     "change_pct": 54.61,
-     "traded_cr": 94.6
-    },
-    {
-     "symbol": "STLNETWORK",
-     "close": 44.42,
-     "change_pct": 53.86,
-     "traded_cr": 41.9
+     "close": 1298.5,
+     "change_pct": 75.27,
+     "traded_cr": 38.8
     },
     {
      "symbol": "CHEMPLASTS",
-     "close": 261.3,
-     "change_pct": 53.44,
-     "traded_cr": 6.6
+     "close": 272.8,
+     "change_pct": 60.2,
+     "traded_cr": 10.9
+    },
+    {
+     "symbol": "STLNETWORK",
+     "close": 46.06,
+     "change_pct": 59.54,
+     "traded_cr": 41.4
+    },
+    {
+     "symbol": "RATNAVEER",
+     "close": 480.05,
+     "change_pct": 57.52,
+     "traded_cr": 257.5
+    },
+    {
+     "symbol": "ARIS",
+     "close": 202.25,
+     "change_pct": 57.32,
+     "traded_cr": 34.1
+    },
+    {
+     "symbol": "CUPID",
+     "close": 439.9,
+     "change_pct": 55.36,
+     "traded_cr": 537.9
     }
    ],
    "losers": [
     {
      "symbol": "IFCI",
-     "close": 55.82,
-     "change_pct": -44.94,
-     "traded_cr": 50.7
-    },
-    {
-     "symbol": "INOXGREEN",
-     "close": 106.52,
-     "change_pct": -39.17,
-     "traded_cr": 39.1
+     "close": 55.19,
+     "change_pct": -45.56,
+     "traded_cr": 51.8
     },
     {
      "symbol": "JINDWORLD",
-     "close": 36.07,
-     "change_pct": -37.28,
-     "traded_cr": 1.5
+     "close": 35.84,
+     "change_pct": -37.68,
+     "traded_cr": 0.9
     },
     {
      "symbol": "BUILDPRO",
-     "close": 163.65,
-     "change_pct": -36.97,
-     "traded_cr": 1.8
-    },
-    {
-     "symbol": "NIACL",
-     "close": 146.45,
-     "change_pct": -36.3,
-     "traded_cr": 4.4
-    },
-    {
-     "symbol": "PNCINFRA",
-     "close": 116.73,
-     "change_pct": -36.25,
-     "traded_cr": 7.4
+     "close": 162.02,
+     "change_pct": -37.6,
+     "traded_cr": 1.0
     },
     {
      "symbol": "DIVGIITTS",
-     "close": 792.3,
-     "change_pct": -35.89,
-     "traded_cr": 34.3
+     "close": 773.05,
+     "change_pct": -37.45,
+     "traded_cr": 6.7
+    },
+    {
+     "symbol": "PNCINFRA",
+     "close": 114.88,
+     "change_pct": -37.26,
+     "traded_cr": 8.0
+    },
+    {
+     "symbol": "NIACL",
+     "close": 145.7,
+     "change_pct": -36.63,
+     "traded_cr": 6.0
     },
     {
      "symbol": "IONEXCHANG",
-     "close": 264.2,
-     "change_pct": -35.43,
-     "traded_cr": 6.5
+     "close": 259.55,
+     "change_pct": -36.57,
+     "traded_cr": 9.5
     },
     {
-     "symbol": "ASIANENE",
-     "close": 340.5,
-     "change_pct": -34.2,
-     "traded_cr": 4.7
+     "symbol": "INOXGREEN",
+     "close": 111.92,
+     "change_pct": -36.08,
+     "traded_cr": 33.7
     },
     {
-     "symbol": "LASERPOWER",
-     "close": 194.55,
-     "change_pct": -34.2,
-     "traded_cr": 4.5
+     "symbol": "SWIGGY",
+     "close": 177.36,
+     "change_pct": -35.76,
+     "traded_cr": 639.0
+    },
+    {
+     "symbol": "TATSILV",
+     "close": 14.62,
+     "change_pct": -35.37,
+     "traded_cr": 92.6
     }
    ]
   },
   "1Y": {
-   "from": "2025-12-03",
-   "advances": 534,
-   "declines": 514,
+   "from": "2025-12-04",
+   "advances": 532,
+   "declines": 516,
    "gainers": [
     {
      "symbol": "CUPID",
-     "close": 429.15,
-     "change_pct": 365.83,
-     "traded_cr": 291.9
+     "close": 439.9,
+     "change_pct": 370.67,
+     "traded_cr": 537.9
     },
     {
      "symbol": "SPECTRUM",
-     "close": 4001.1,
-     "change_pct": 243.59,
-     "traded_cr": 6.2
+     "close": 3997.9,
+     "change_pct": 251.56,
+     "traded_cr": 4.1
     },
     {
      "symbol": "INDSWFTLAB",
-     "close": 322.25,
-     "change_pct": 240.11,
-     "traded_cr": 8.2
-    },
-    {
-     "symbol": "MENONBE",
-     "close": 353.05,
-     "change_pct": 237.1,
-     "traded_cr": 6.0
+     "close": 321.7,
+     "change_pct": 245.25,
+     "traded_cr": 3.8
     },
     {
      "symbol": "RUBICON",
-     "close": 1925.3,
-     "change_pct": 205.19,
-     "traded_cr": 26.4
+     "close": 1980.2,
+     "change_pct": 217.19,
+     "traded_cr": 31.8
     },
     {
-     "symbol": "SANSERA",
-     "close": 5078.3,
-     "change_pct": 201.99,
-     "traded_cr": 97.2
+     "symbol": "MENONBE",
+     "close": 338.4,
+     "change_pct": 216.62,
+     "traded_cr": 4.7
     },
     {
      "symbol": "RATNAVEER",
-     "close": 453.4,
-     "change_pct": 196.26,
-     "traded_cr": 114.5
+     "close": 480.05,
+     "change_pct": 199.71,
+     "traded_cr": 257.5
     },
     {
-     "symbol": "SPORTKING",
-     "close": 268.35,
-     "change_pct": 195.38,
-     "traded_cr": 13.1
+     "symbol": "SANSERA",
+     "close": 5100.1,
+     "change_pct": 199.48,
+     "traded_cr": 62.2
     },
     {
      "symbol": "ATHERENERG",
-     "close": 1978.0,
-     "change_pct": 189.9,
-     "traded_cr": 238.4
+     "close": 1947.0,
+     "change_pct": 189.65,
+     "traded_cr": 199.2
+    },
+    {
+     "symbol": "SPORTKING",
+     "close": 259.1,
+     "change_pct": 184.35,
+     "traded_cr": 8.6
     },
     {
      "symbol": "AEROFLEX",
-     "close": 509.0,
-     "change_pct": 186.81,
-     "traded_cr": 100.6
+     "close": 505.5,
+     "change_pct": 183.48,
+     "traded_cr": 74.5
     }
    ],
    "losers": [
     {
      "symbol": "INDIAGLYCO",
-     "close": 283.9,
-     "change_pct": -73.82,
-     "traded_cr": 9.9
+     "close": 281.1,
+     "change_pct": -74.23,
+     "traded_cr": 9.6
     },
     {
      "symbol": "SOLARWORLD",
-     "close": 109.1,
-     "change_pct": -62.76,
-     "traded_cr": 4.8
+     "close": 108.42,
+     "change_pct": -62.65,
+     "traded_cr": 2.5
     },
     {
      "symbol": "KEC",
-     "close": 290.3,
-     "change_pct": -59.7,
-     "traded_cr": 31.2
+     "close": 283.75,
+     "change_pct": -60.24,
+     "traded_cr": 91.1
     },
     {
      "symbol": "INOXWIND",
-     "close": 52.5,
-     "change_pct": -59.65,
-     "traded_cr": 54.3
+     "close": 51.9,
+     "change_pct": -60.03,
+     "traded_cr": 53.3
     },
     {
      "symbol": "KPITTECH",
-     "close": 510.0,
-     "change_pct": -59.48,
-     "traded_cr": 37.9
+     "close": 511.4,
+     "change_pct": -59.73,
+     "traded_cr": 45.8
     },
     {
      "symbol": "LATENTVIEW",
-     "close": 193.32,
-     "change_pct": -57.8,
-     "traded_cr": 4.3
+     "close": 193.34,
+     "change_pct": -57.75,
+     "traded_cr": 4.0
     },
     {
      "symbol": "OSWALPUMPS",
-     "close": 222.99,
-     "change_pct": -57.73,
-     "traded_cr": 35.9
+     "close": 219.22,
+     "change_pct": -56.92,
+     "traded_cr": 5.2
     },
     {
      "symbol": "ZAGGLE",
-     "close": 158.31,
-     "change_pct": -56.67,
-     "traded_cr": 8.9
+     "close": 158.42,
+     "change_pct": -56.73,
+     "traded_cr": 6.9
     },
     {
      "symbol": "SOLEX",
-     "close": 715.6,
-     "change_pct": -55.26,
-     "traded_cr": 77.2
+     "close": 687.8,
+     "change_pct": -56.01,
+     "traded_cr": 31.7
     },
     {
-     "symbol": "CAMLINFINE",
-     "close": 71.2,
-     "change_pct": -54.95,
-     "traded_cr": 2.7
+     "symbol": "SWIGGY",
+     "close": 177.36,
+     "change_pct": -55.83,
+     "traded_cr": 639.0
     }
    ]
   }
