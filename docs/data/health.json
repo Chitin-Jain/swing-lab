@@ -1,12 +1,12 @@
 {
- "as_of": "2026-12-09",
- "generated_at": "2026-12-09T21:38+05:30",
+ "as_of": "2026-12-10",
+ "generated_at": "2026-12-10T21:39+05:30",
  "overall": "PASS",
  "checks": [
   {
    "check": "Latest price date is recent",
    "status": "Pass",
-   "detail": "Latest data is for 2026-12-09 (0 days ago)"
+   "detail": "Latest data is for 2026-12-10 (0 days ago)"
   },
   {
    "check": "No gaps longer than 7 days (last 90 days)",
@@ -21,7 +21,7 @@
   {
    "check": "Stock count on latest day is normal",
    "status": "Pass",
-   "detail": "2797 stocks against a typical 2706"
+   "detail": "2788 stocks against a typical 2709"
   },
   {
    "check": "Only EQ series stocks included",
@@ -45,13 +45,13 @@
   },
   {
    "check": "No unexplained one-day moves above 25% on latest day",
-   "status": "Pass",
-   "detail": "None"
+   "status": "Warn",
+   "detail": "Review: ENCUBE, KAPSTON, SPAL"
   },
   {
    "check": "Corporate actions detected and auto-adjusted today",
    "status": "Pass",
-   "detail": "None today"
+   "detail": "2 stocks: KAPSTON, SPAL"
   },
   {
    "check": "No unexplained one-day moves above 40% after split adjustment (last 400 days)",
