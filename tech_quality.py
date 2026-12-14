@@ -44,6 +44,15 @@ def picks(P, cfg, score, rank, up, prox, mom, vol60):
     c, atr = P["close"], P["atr"]
     last = c.index[-1]
     top = rank.iloc[-1].dropna().sort_values().head(10)
+    in10 = (rank <= 10)
+    days20 = in10.iloc[-20:].sum()                                 # sessions in the top 10 out of the last 20
+    def streak(sym):
+        n = 0
+        for v in in10[sym].values[::-1]:
+            if not v:
+                break
+            n += 1
+        return n
     eq = cfg["capital"]
     as_of = pd.Timestamp(last)
     review = as_of + pd.offsets.BMonthEnd(0)                      # last business day of this month
@@ -59,7 +68,8 @@ def picks(P, cfg, score, rank, up, prox, mom, vol60):
                      "upside_pct": (target / px - 1) * 100, "downside_pct": (stop / px - 1) * 100,
                      "atr_pct": a / px * 100, "from_52w_high_pct": (float(prox[sym].iloc[-1]) - 1) * 100,
                      "ret_12m_pct": float(mom[sym].iloc[-1]) * 100, "vol60_pct": float(vol60[sym].iloc[-1]) * 100,
-                     "qty": qty})
+                     "qty": qty, "days_top10": int(days20[sym]), "streak": streak(sym)})
+    rows.sort(key=lambda r: (-r["days_top10"], -r["streak"], r["rank"]))   # steadiest leaders first; still exactly the top 10
     universe = [str(s) for s in rank.iloc[-1].dropna().sort_values().head(30).index]   # for the practice-trade tab
     return {"universe": universe, "market_ok": bool(up.iloc[-1]), "as_of": last, "review_date": review.strftime("%Y-%m-%d"),
             "latest_exit": latest_exit.strftime("%Y-%m-%d"), "max_sessions": META["max_hold"],
