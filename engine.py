@@ -4,9 +4,9 @@ import json, os
 from datetime import date, datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
-import tech_momentum, tech_breakout52, tech_dma_cross, tech_swing_range, tech_rsi2, tech_downstreak
+import tech_momentum, tech_breakout52, tech_dma_cross, tech_swing_range, tech_rsi2, tech_downstreak, tech_quality
 
-TECHS = [tech_momentum, tech_breakout52, tech_dma_cross, tech_swing_range, tech_rsi2, tech_downstreak]
+TECHS = [tech_momentum, tech_breakout52, tech_dma_cross, tech_swing_range, tech_rsi2, tech_downstreak, tech_quality]
 IST = timezone(timedelta(hours=5, minutes=30))
 DEFAULTS = dict(capital=500000, risk_pct=1.0, max_positions=10, max_position_pct=15.0,
                 cost_per_side_pct=0.13, slippage_per_side_pct=0.10, min_daily_value_cr=5,
@@ -211,7 +211,7 @@ def run(df_adj, user_cfg=None, out_dir="docs/data", data_dir="data"):
             "total_trades": len(res["trades"]),
             "windows": {w: metrics(eq, res["trades"], d, cfg["min_trades"]) for w, d in WINDOWS.items()},
             "equity": [[dates[i], eq.iloc[i], bench.iloc[i]] for i in pts],
-            "open": res["open"], "signals": res["signals"], "screen": screen_rows(sig, P),
+            "open": res["open"], "signals": res["signals"], "screen": screen_rows(sig, P), "picks": sig.get("picks"),
             "closed": sorted(res["trades"], key=lambda t: t["exit_date"], reverse=True)[:150]})
         for s in res["signals"]:
             log_rows.append({"as_of": as_of, "technique": T.META["id"], "symbol": s["symbol"], "ref_close": round(s["ref_close"], 2)})

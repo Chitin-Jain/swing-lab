@@ -76,7 +76,7 @@ function status(){
     if(age>4)h+=`<div class="note warn"><b>Data is ${age} days old.</b> The daily update may have failed. Check the Actions tab in GitHub.</div>`}
   $("status").innerHTML=h;
 }
-const TABS=[["mkt","Market overview"],["board","Leaderboard"],["stock","Stock check"],["sig","Today’s signals"],["open","Open paper trades"],["closed","Closed trades"],["health","Data health"]];
+const TABS=[["mkt","Market overview"],["board","Leaderboard"],["stock","Stock check"],["picks","Top 10 picks"],["sig","Today’s signals"],["open","Open paper trades"],["closed","Closed trades"],["health","Data health"]];
 function nav(){$("nav").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}" class="${k==tab?"on":""}">${l}</button>`).join("")}
 function kpi(v,l,c=""){return `<div class="kpi"><b class="${c}">${v}</b><span>${l}</span></div>`}
 const noT=()=>`<div class="box"><h2>No technique results yet</h2><p class="s">The page needs docs/data/techniques.json. It is created by the Daily update once engine.py and the three tech_ files are in the repository. Run the Daily update, wait for a green tick, then reload.</p></div>`;
@@ -172,6 +172,27 @@ function sigs(){
   return `<div class="box"><h2>Today’s signals</h2><p class="s">Signals for the close of <b>${dt(T.as_of)}</b>. The paper trade enters at the next day’s open. Stop and quantity here are estimates from the close; the real ones use the actual open. Quantity is sized so a stop-loss costs about ${T.config.risk_pct}% of capital.</p>
   ${rows.length?`<div class="sc"><table><thead><tr><th>Technique</th><th>Stock</th><th>Close (₹)</th><th>Stop-loss (₹)</th><th>Quantity</th></tr></thead><tbody>${rows.map(s=>`<tr><td>${esc(s.t)}</td><td>${esc(s.symbol)}</td><td>${num(s.ref_close,2)}</td><td class="dn">${num(s.stop,2)}</td><td>${num(s.qty,0)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mu">No technique produced a signal at this close. That is normal on many days.</p>`}</div>`+screens();
 }
+function picks(){
+  if(!T)return noT();
+  const t=T.techniques.find(x=>x.id=="quality_leaders");
+  if(!t||!t.picks)return `<div class="box"><h2>Top 10 picks</h2><p class="mu">This view fills in after the next daily update.</p></div>`;
+  const p=t.picks,m=t.windows.all,hr=p.hit_rate,md=p.median_days_to_target;
+  const on=p.market_ok;
+  const banner=on?`<div class="note"><b>Market filter is ON.</b> The average liquid stock is above its own 100-day average, so this rule is allowed to buy.</div>`
+   :`<div class="note warn"><b>Market filter is OFF.</b> The average liquid stock is below its 100-day average, so the backtested rule would <b>not buy today</b>. The list below is the current ranking only. In the backtest the filter is what kept losses small in weak markets, so treat these as a watchlist until it turns on.</div>`;
+  const rows=p.rows.map(r=>`<tr><td>${r.rank}. ${esc(r.symbol)}</td><td>${num(r.close,2)}</td><td class="up">${num(r.target,2)} <small class="mu">(${pct(r.upside_pct)})</small></td><td class="dn">${num(r.stop,2)} <small class="mu">(${pct(r.downside_pct)})</small></td><td>${num(r.from_52w_high_pct,1)}%</td><td>${num(r.ret_12m_pct,0)}%</td><td>${num(r.vol60_pct,1)}%</td><td>${num(r.qty,0)}</td></tr>`).join("");
+  return `<div class="box"><h2>Top 10 picks: ${esc(t.name)}</h2>
+  <p class="s">Ranking at the close of <b>${dt(p.as_of)}</b>. Buy at the next open if you act on it; the table uses the close as the entry price.</p>${banner}
+  <div class="kpis">${kpi("Up to "+p.max_sessions+" sessions","Longest hold (about "+dt(p.latest_exit)+")")}${kpi(dt(p.review_date),"Next review: drop out of the top 25 and you sell")}${kpi(N(m.win_rate_pct,0,"%"),"Winning trades in the backtest")}${kpi(N(m.avg_win_pct,1,"%")+" / "+N(m.avg_loss_pct,1,"%"),"Average win / average loss")}</div>
+  ${p.rows.length?`<div class="sc"><table><thead><tr><th>Stock (rank)</th><th>Close (₹)</th><th>Target (₹)</th><th>Stop-loss (₹)</th><th>From 52-week high</th><th>12-month return</th><th>Daily swing (60d)</th><th>Quantity</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="mu">No ranked stocks today.</p>`}
+  <p class="s" style="margin-top:8px">Quantity is sized so a stop-loss costs about ${T.config.risk_pct}% of ₹${num(T.config.capital/1e5,1)} lakh, capped at ${T.config.max_position_pct}% of capital per stock.</p></div>
+  <div class="box"><h2>How to read the target and holding period</h2><ul>
+  <li><b>Target</b> is ${p.target_atr} times the stock’s 14-day average true range above the close. <b>Stop-loss</b> is ${p.stop_atr} times below it. Both scale with how much each stock normally moves.</li>
+  <li><b>Chance of reaching the target.</b> Measured in Dec 2026 across this rule’s past trades, price touched the target before the stop in about ${hr["2019-23"]}% of cases in 2019-23 and ${hr["2024-26"]}% in 2024-26, usually after ${md["2019-23"]} to ${md["2024-26"]} trading days. The stop was hit first more often than that in 2024-26, so expect several of the ten to be stopped out.</li>
+  <li><b>Holding period.</b> The backtest averaged ${N(m.avg_days,0)} trading days (about ${N(m.avg_days/5,0)} weeks). Losers were usually stopped out within about 13 sessions, winners often ran the full ${p.max_sessions}. Winners are not sold at the target: the rule holds until the stock leaves the top 25 at a month end or ${p.max_sessions} sessions pass. The backtest did not use the target as an exit, so selling at it would change these results.</li>
+  <li><b>Why these stocks.</b> They rank best on three equally weighted measures: closeness to the 52-week high, return over months 2 to 12 back, and a calm 60-day price record. Only stocks above their 200-day average are ranked.</li>
+  <li><b>Track record.</b> ${N(m.cagr_pct,1,"%")} a year over the full history with a ${N(m.max_drawdown_pct,1,"%")} worst drawdown, and ${N(t.windows["3Y"].cagr_pct,1,"%")} a year over the last 3 years. See the Leaderboard for other periods.</li></ul></div>`;
+}
 function screens(){
   return T.techniques.filter(t=>t.screen).map(t=>`<div class="box"><h2>Near the floor of their range: ${esc(t.name)}</h2>
    <p class="s">A watchlist, not a buy list. These liquid stocks are in a sideways range and sit in its lowest quarter at the close of ${dt(T.as_of)}. "Waiting" means no bounce yet, so the technique would not buy.</p>
@@ -244,7 +265,7 @@ function stockTab(){
 }
 function render(){
   status();nav();CH=null;
-  $("main").innerHTML=({mkt,board,stock:stockTab,sig:sigs,open:opens,closed:closeds,health})[tab]();
+  $("main").innerHTML=({mkt,board,stock:stockTab,picks,sig:sigs,open:opens,closed:closeds,health})[tab]();
   bindChart();
 }
 $("nav").onclick=e=>{const b=e.target.closest("[data-k]");if(b){tab=b.dataset.k;render()}};
