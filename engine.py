@@ -189,6 +189,15 @@ def clean(o):
     return o
 
 
+def write_practice(P, symbols, out_dir, n=300):
+    """Daily open/high/low/close (split-adjusted) for the ranked stocks, so the page can replay practice trades."""
+    dates = list(P["close"].index)[-n:]
+    r = lambda s: [None if not np.isfinite(x) else round(float(x), 2) for x in s.values]
+    stocks = {s: {k: r(P[k][s].iloc[-n:]) for k in ("open", "high", "low", "close")}
+              for s in symbols if s in P["close"].columns}
+    json.dump({"as_of": dates[-1], "dates": dates, "stocks": stocks}, open(f"{out_dir}/practice.json", "w"), separators=(",", ":"))
+
+
 def run(df_adj, user_cfg=None, out_dir="docs/data", data_dir="data"):
     cfg = {**DEFAULTS, **{k: v for k, v in (user_cfg or {}).items() if k in DEFAULTS}}
     os.makedirs(out_dir, exist_ok=True)
@@ -216,6 +225,9 @@ def run(df_adj, user_cfg=None, out_dir="docs/data", data_dir="data"):
         for s in res["signals"]:
             log_rows.append({"as_of": as_of, "technique": T.META["id"], "symbol": s["symbol"], "ref_close": round(s["ref_close"], 2)})
     json.dump(clean(result), open(f"{out_dir}/techniques.json", "w"), separators=(",", ":"))
+    qp = next((t.get("picks") for t in result["techniques"] if t["id"] == "quality_leaders"), None)
+    if qp:
+        write_practice(P, qp["universe"], out_dir)
     # permanent log of each day's signals, so past signals cannot be quietly rewritten
     lp = f"{data_dir}/signal_log.csv"
     old = pd.read_csv(lp) if os.path.exists(lp) else pd.DataFrame(columns=["as_of", "technique", "symbol", "ref_close"])

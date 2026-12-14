@@ -60,7 +60,8 @@ def picks(P, cfg, score, rank, up, prox, mom, vol60):
                      "atr_pct": a / px * 100, "from_52w_high_pct": (float(prox[sym].iloc[-1]) - 1) * 100,
                      "ret_12m_pct": float(mom[sym].iloc[-1]) * 100, "vol60_pct": float(vol60[sym].iloc[-1]) * 100,
                      "qty": qty})
-    return {"market_ok": bool(up.iloc[-1]), "as_of": last, "review_date": review.strftime("%Y-%m-%d"),
+    universe = [str(s) for s in rank.iloc[-1].dropna().sort_values().head(30).index]   # for the practice-trade tab
+    return {"universe": universe, "market_ok": bool(up.iloc[-1]), "as_of": last, "review_date": review.strftime("%Y-%m-%d"),
             "latest_exit": latest_exit.strftime("%Y-%m-%d"), "max_sessions": META["max_hold"],
             "target_atr": TARGET_ATR, "stop_atr": META["stop_atr"], "hit_rate": HIT_RATE,
             "median_days_to_target": MEDIAN_DAYS_TO_TARGET, "rows": rows}
