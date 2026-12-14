@@ -4,9 +4,9 @@ import json, os
 from datetime import date, datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
-import tech_momentum, tech_breakout52, tech_dma_cross, tech_swing_range, tech_rsi2, tech_downstreak
+import tech_momentum, tech_breakout52, tech_dma_cross, tech_swing_range, tech_rsi2, tech_downstreak, tech_quality
 
-TECHS = [tech_momentum, tech_breakout52, tech_dma_cross, tech_swing_range, tech_rsi2, tech_downstreak]
+TECHS = [tech_momentum, tech_breakout52, tech_dma_cross, tech_swing_range, tech_rsi2, tech_downstreak, tech_quality]
 IST = timezone(timedelta(hours=5, minutes=30))
 DEFAULTS = dict(capital=500000, risk_pct=1.0, max_positions=10, max_position_pct=15.0,
                 cost_per_side_pct=0.13, slippage_per_side_pct=0.10, min_daily_value_cr=5,
@@ -189,6 +189,25 @@ def clean(o):
     return o
 
 
+def write_practice(P, symbols, out_dir, n=300):
+    """Daily open/high/low/close (split-adjusted) for the ranked stocks, so the page can replay practice trades."""
+    dates = list(P["close"].index)[-n:]
+    r = lambda s: [None if not np.isfinite(x) else round(float(x), 2) for x in s.values]
+    stocks = {s: {k: r(P[k][s].iloc[-n:]) for k in ("open", "high", "low", "close")}
+              for s in symbols if s in P["close"].columns}
+    json.dump({"as_of": dates[-1], "dates": dates, "stocks": stocks}, open(f"{out_dir}/practice.json", "w"), separators=(",", ":"))
+
+
+def write_recent(P, out_dir, n=80):
+    """Last n sessions of daily open/high/low/close for every liquid stock, so live practice trades keep updating."""
+    dates = list(P["close"].index)[-n:]
+    r = lambda s: [None if not np.isfinite(x) else round(float(x), 2) for x in s.values]
+    liq = P["liquid"].iloc[-1]
+    syms = [s for s in P["close"].columns if bool(liq[s]) and np.isfinite(P["close"][s].iloc[-1])]
+    stocks = {s: {k: r(P[k][s].iloc[-n:]) for k in ("open", "high", "low", "close")} for s in syms}
+    json.dump({"as_of": dates[-1], "dates": dates, "stocks": stocks}, open(f"{out_dir}/recent.json", "w"), separators=(",", ":"))
+
+
 def run(df_adj, user_cfg=None, out_dir="docs/data", data_dir="data"):
     cfg = {**DEFAULTS, **{k: v for k, v in (user_cfg or {}).items() if k in DEFAULTS}}
     os.makedirs(out_dir, exist_ok=True)
@@ -211,11 +230,15 @@ def run(df_adj, user_cfg=None, out_dir="docs/data", data_dir="data"):
             "total_trades": len(res["trades"]),
             "windows": {w: metrics(eq, res["trades"], d, cfg["min_trades"]) for w, d in WINDOWS.items()},
             "equity": [[dates[i], eq.iloc[i], bench.iloc[i]] for i in pts],
-            "open": res["open"], "signals": res["signals"], "screen": screen_rows(sig, P),
+            "open": res["open"], "signals": res["signals"], "screen": screen_rows(sig, P), "picks": sig.get("picks"),
             "closed": sorted(res["trades"], key=lambda t: t["exit_date"], reverse=True)[:150]})
         for s in res["signals"]:
             log_rows.append({"as_of": as_of, "technique": T.META["id"], "symbol": s["symbol"], "ref_close": round(s["ref_close"], 2)})
     json.dump(clean(result), open(f"{out_dir}/techniques.json", "w"), separators=(",", ":"))
+    qp = next((t.get("picks") for t in result["techniques"] if t["id"] == "quality_leaders"), None)
+    if qp:
+        write_practice(P, qp["universe"], out_dir)
+    write_recent(P, out_dir)
     # permanent log of each day's signals, so past signals cannot be quietly rewritten
     lp = f"{data_dir}/signal_log.csv"
     old = pd.read_csv(lp) if os.path.exists(lp) else pd.DataFrame(columns=["as_of", "technique", "symbol", "ref_close"])

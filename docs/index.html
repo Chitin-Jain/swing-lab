@@ -56,11 +56,13 @@ const inr=n=>(n<0?"-":"")+"₹"+Math.round(Math.abs(n)).toLocaleString("en-IN");
 const dt=s=>{const d=new Date(s+"T00:00:00");return isNaN(d)?esc(s):d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})};
 const PL={"1D":"Latest session","1W":"1 week","1M":"1 month","3M":"3 months","1Y":"1 year"};
 const WL={"all":"Full history","3Y":"3 years","1Y":"1 year","3M":"3 months","1M":"1 month"};
-let S=null,sym="",amt=100000,M=null,H=null,T=null,problems=[],tab="mkt",per="1D",win="all",sel=null,closedF="all",asTable=false,CH=null;
+let S=null,sym="",amt=100000,M=null,H=null,T=null,problems=[],tab="mkt",per="1D",win="all",sel=null,closedF="all",asTable=false,CH=null,PR=null,LV=null,pk=new Set(),pe=null,popt={sm:"atr",sa:2.5,sp:7,tm:"atr",ta:3,tp:10,md:45,sd:-1,amt:50000};
 
 async function getJSON(p){const r=await fetch(p+"?t="+Date.now());if(!r.ok)throw new Error(p+" returned HTTP "+r.status);return r.json()}
 async function load(){
-  const [m,h,t,st]=await Promise.allSettled([getJSON("data/market.json"),getJSON("data/health.json"),getJSON("data/techniques.json"),getJSON("data/stocks.json")]);
+  const [m,h,t,st,pr,lv]=await Promise.allSettled([getJSON("data/market.json"),getJSON("data/health.json"),getJSON("data/techniques.json"),getJSON("data/stocks.json"),getJSON("data/practice.json"),getJSON("data/recent.json")]);
+  if(pr.status=="fulfilled")PR=pr.value;
+  if(lv.status=="fulfilled")LV=lv.value;
   if(st.status=="fulfilled")S=st.value;
   if(m.status=="fulfilled")M=m.value;else problems.push("Market data not found. Run the Daily update in GitHub Actions, then reload. ("+m.reason.message+")");
   if(h.status=="fulfilled")H=h.value;else problems.push("Health report not found. ("+h.reason.message+")");
@@ -76,7 +78,7 @@ function status(){
     if(age>4)h+=`<div class="note warn"><b>Data is ${age} days old.</b> The daily update may have failed. Check the Actions tab in GitHub.</div>`}
   $("status").innerHTML=h;
 }
-const TABS=[["mkt","Market overview"],["board","Leaderboard"],["stock","Stock check"],["sig","Today’s signals"],["open","Open paper trades"],["closed","Closed trades"],["health","Data health"]];
+const TABS=[["mkt","Market overview"],["board","Leaderboard"],["stock","Stock check"],["picks","Top 10 picks"],["sig","Today’s signals"],["open","Open paper trades"],["closed","Closed trades"],["health","Data health"]];
 function nav(){$("nav").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}" class="${k==tab?"on":""}">${l}</button>`).join("")}
 function kpi(v,l,c=""){return `<div class="kpi"><b class="${c}">${v}</b><span>${l}</span></div>`}
 const noT=()=>`<div class="box"><h2>No technique results yet</h2><p class="s">The page needs docs/data/techniques.json. It is created by the Daily update once engine.py and the three tech_ files are in the repository. Run the Daily update, wait for a green tick, then reload.</p></div>`;
@@ -172,6 +174,140 @@ function sigs(){
   return `<div class="box"><h2>Today’s signals</h2><p class="s">Signals for the close of <b>${dt(T.as_of)}</b>. The paper trade enters at the next day’s open. Stop and quantity here are estimates from the close; the real ones use the actual open. Quantity is sized so a stop-loss costs about ${T.config.risk_pct}% of capital.</p>
   ${rows.length?`<div class="sc"><table><thead><tr><th>Technique</th><th>Stock</th><th>Close (₹)</th><th>Stop-loss (₹)</th><th>Quantity</th></tr></thead><tbody>${rows.map(s=>`<tr><td>${esc(s.t)}</td><td>${esc(s.symbol)}</td><td>${num(s.ref_close,2)}</td><td class="dn">${num(s.stop,2)}</td><td>${num(s.qty,0)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mu">No technique produced a signal at this close. That is normal on many days.</p>`}</div>`+screens();
 }
+
+function atr14(s,i){let a=0;for(let k=i-14;k<i;k++){const h=s.high[k],l=s.low[k],pc=s.close[k-1];if(h==null||l==null||pc==null)return null;a+=Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc))}return a/14}
+function trade1(sym,ei,src,o){
+  const s=src.stocks[sym],n=src.dates.length,slip=T.config.slippage_per_side_pct/100,cost=T.config.cost_per_side_pct/100;
+  if(!s)return {sym,err:"Price data for this stock is no longer available."};
+  if(ei<15||s.open[ei]==null)return {sym,err:"No price for this stock on that day."};
+  const at=atr14(s,ei);if(at==null)return {sym,err:"Not enough price history before that day."};
+  const entry=s.open[ei]*(1+slip);
+  const stop=o.sm=="atr"?entry-o.sa*at:entry*(1-o.sp/100);
+  const target=o.tm=="none"?null:o.tm=="atr"?entry+o.ta*at:entry*(1+o.tp/100);
+  if(!(stop>0)||stop>=entry)return {sym,err:"The stop-loss would be at or above the buy price. Lower the stop distance."};
+  let ex=null,why="Still open",xi=n-1;
+  for(let i=ei;i<n;i++){
+    const l=s.low[i],h=s.high[i],op=s.open[i],c=s.close[i];if(l==null||h==null||c==null)continue;
+    if(l<=stop){ex=Math.min(op==null?stop:op,stop)*(1-slip);why="Stop-loss hit";xi=i;break}
+    if(target!=null&&h>=target){ex=Math.max(op==null?target:op,target);why="Target reached";xi=i;break}
+    if(i==o.sd){ex=c*(1-slip);why="Sold by you";xi=i;break}
+    if(i-ei>=o.md){ex=c*(1-slip);why="Time limit reached";xi=i;break}
+  }
+  const open=ex==null;if(open){let k=n-1;while(k>ei&&s.close[k]==null)k--;xi=k;ex=s.close[xi]*(1-slip)}
+  const ret=(ex*(1-cost))/(entry*(1+cost))-1,qty=Math.floor(o.amt/entry);
+  const ni=o.sd>ei?o.sd:Math.min(ei+o.md,n-1);let nk=ni;while(nk>ei&&s.close[nk]==null)nk--;
+  const nostop=(s.close[nk]*(1-slip)*(1-cost))/(entry*(1+cost))-1;
+  return {sym,ei,xi,entry,stop,target,ex,why,open,ret,qty,pnl:qty*entry*ret,days:xi-ei,nostop,nostopDay:nk,at,src};
+}
+function pchart(r){
+  const s=r.src.stocks[r.sym],a=Math.max(0,r.ei-10),b=Math.min(r.src.dates.length-1,r.xi+8),W=360,Hh=130,L=6,R=70,Tp=8,B=8;
+  const pts=[];for(let i=a;i<=b;i++)if(s.close[i]!=null)pts.push([i,s.close[i]]);
+  const vals=pts.map(p=>p[1]).concat([r.stop,r.entry],r.target?[r.target]:[]);
+  const lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.06||1,y0=lo-pad,y1=hi+pad;
+  const X=i=>L+(i-a)/Math.max(1,b-a)*(W-L-R),Y=v=>Tp+(1-(v-y0)/(y1-y0))*(Hh-Tp-B);
+  const line=(v,col,lab)=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col}" stroke-dasharray="4 3" stroke-width="1"/><text x="${W-R+4}" y="${Y(v)+4}" font-size="10" fill="${col}">${lab} ${num(v,1)}</text>`;
+  const path=pts.map((p,k)=>(k?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
+  return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Price of ${esc(r.sym)} with buy price, stop-loss and exit"><path d="${path}" fill="none" stroke="var(--s1)" stroke-width="1.6"/>
+  ${line(r.entry,"var(--mut)","Buy")}${line(r.stop,"var(--dn)","Stop")}${r.target?line(r.target,"var(--up)","Target"):""}
+  <circle cx="${X(r.ei)}" cy="${Y(r.entry)}" r="4" fill="var(--sf)" stroke="var(--ink)" stroke-width="2"/>
+  <circle cx="${X(r.xi)}" cy="${Y(r.ex)}" r="4.5" fill="${r.ret>=0?"var(--up)":"var(--dn)"}" stroke="var(--sf)" stroke-width="2"/></svg>`;
+}
+const LSK="swinglab_live_v1";
+function liveLoad(){try{const v=JSON.parse(localStorage.getItem(LSK)||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
+function liveSave(){try{localStorage.setItem(LSK,JSON.stringify(live))}catch(e){}}
+let live=liveLoad(),pmode="live";
+const ctrlSel=(id,val,opts)=>`<select data-po="${id}">${opts.map(([v,l])=>`<option value="${v}" ${String(v)==String(val)?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+function ctrlBlock(extra){
+  const o=popt;
+  return `<div class="bar"><label>Stop-loss ${ctrlSel("sm",o.sm,[["atr","this many × the stock’s daily swing (ATR)"],["pct","this % below the buy price"]])}</label><input type="number" data-po="${o.sm=="atr"?"sa":"sp"}" min="0.5" step="0.5" value="${o.sm=="atr"?o.sa:o.sp}" style="width:70px" aria-label="Stop-loss distance">
+   <label>Target ${ctrlSel("tm",o.tm,[["atr","× daily swing (ATR)"],["pct","% above buy price"],["none","no target"]])}</label>${o.tm=="none"?"":`<input type="number" data-po="${o.tm=="atr"?"ta":"tp"}" min="0.5" step="0.5" value="${o.tm=="atr"?o.ta:o.tp}" style="width:70px" aria-label="Target distance">`}</div>
+  <div class="bar"><label>Longest hold (trading days) <input type="number" data-po="md" min="1" max="45" step="1" value="${o.md}" style="width:70px"></label>
+   <label>Amount per stock (₹) <input type="number" data-po="amt" min="1000" step="5000" value="${o.amt}" style="width:110px"></label></div>${extra||""}`;
+}
+function resultTable(ok,D,withNoStop){
+  const tot=ok.reduce((a,r)=>a+r.pnl,0),inv=ok.reduce((a,r)=>a+r.qty*r.entry,0);
+  return `<div class="sc"><table><thead><tr><th>Stock</th><th>Bought (₹)</th><th>Stop-loss (₹)</th><th>Target (₹)</th><th class="l">What happened</th><th>Days</th><th>Return</th><th>Profit or loss</th>${withNoStop?"<th>Same trade with no stop-loss</th>":""}</tr></thead><tbody>${ok.map(r=>`<tr><td>${esc(r.sym)}</td><td>${num(r.entry,2)}</td><td class="dn">${num(r.stop,2)}</td><td>${r.target?num(r.target,2):"none"}</td><td class="l">${r.open?"Still open at the latest close":esc(r.why)+" on "+dt(D[r.xi])+" at ₹"+num(r.ex,2)}</td><td>${r.days}</td><td class="${cls(r.ret)}">${pct(r.ret*100)}</td><td class="${cls(r.pnl)}">${inr(r.pnl)}</td>${withNoStop?`<td class="${cls(r.nostop)}">${pct(r.nostop*100)} <small class="mu">by ${dt(D[r.nostopDay])}</small></td>`:""}</tr>`).join("")}<tr><td><b>Total</b></td><td colspan="${withNoStop?6:6}" class="mu" style="text-align:right">Invested ${inr(inv)}</td><td class="${cls(tot)}"><b>${inr(tot)}</b></td>${withNoStop?"<td></td>":""}</tr></tbody></table></div>`;
+}
+function replayPart(picked){
+  const D=PR.dates,n=D.length;
+  if(pe==null||pe>=n)pe=n-21;
+  const dopts=D.map((d,i)=>[i,dt(d)]).slice(16).reverse();
+  const sellopts=[[-1,"Not chosen: wait for stop-loss, target or time limit"]].concat(D.map((d,i)=>[i,dt(d)+" (sell at close)"]).slice(pe+1).reverse());
+  const ctrl=`<div class="bar"><label>Buy at the open on ${ctrlSel("pe",pe,dopts).replace('data-po="pe"','data-pe="1"')}</label></div>`+ctrlBlock(`<div class="bar"><label>Or sell on a day you choose ${ctrlSel("sd",popt.sd,sellopts)}</label></div>`);
+  let out="";
+  if(!picked.length)out=`<p class="mu">Tick one or more stocks in the table above to see what would have happened.</p>`;
+  else{
+    const R=picked.map(x=>trade1(x,pe,PR,{...popt})),ok=R.filter(r=>!r.err),bad=R.filter(r=>r.err);
+    out=(bad.length?`<div class="note warn">${bad.map(r=>esc(r.sym)+": "+esc(r.err)).join("<br>")}</div>`:"")+
+    (ok.length?resultTable(ok,D,true)+`<div class="two" style="margin-top:12px">${ok.map(r=>`<div><b>${esc(r.sym)}</b> <span class="mu">${esc(r.open?"still open":r.why)}</span>${pchart(r)}</div>`).join("")}</div>`:"");
+  }
+  return `<p class="s">Pick a day in the past, buy the stocks you ticked at that day’s open, and see what the stop-loss, target and time limit would have done using real prices. Costs (${T.config.cost_per_side_pct}% per side) and slippage (${T.config.slippage_per_side_pct}% per side) are included. If a day’s low touches both the stop and the target, the stop is assumed to hit first. <b>Look-back warning:</b> these are today’s top-ranked stocks, so they tend to have risen before today. Replaying them in the past flatters the results. Use this to see how stops, targets and time limits behave, not to judge how good the picks are.</p>${ctrl}${out}
+  <p class="s" style="margin-top:8px">Replay uses the last ${n} trading days of prices for the 30 best-ranked stocks. The “no stop-loss” column holds the same stock to the same end day, so you can see what the stop saved or cost.</p>`;
+}
+function liveRec(rec){
+  const D=LV.dates;let ei=D.findIndex(d=>d>rec.createdAsOf);
+  if(ei<0){
+    const s=LV.stocks[rec.sym],n=D.length,at=s?atr14(s,n):null,px=s?s.close[n-1]:null;
+    return {rec,pending:true,est:at&&px?{px,stop:rec.o.sm=="atr"?px-rec.o.sa*at:px*(1-rec.o.sp/100),target:rec.o.tm=="none"?null:rec.o.tm=="atr"?px+rec.o.ta*at:px*(1+rec.o.tp/100)}:null};
+  }
+  const sd=rec.sellDate?D.indexOf(rec.sellDate):-1;
+  const r=trade1(rec.sym,ei,LV,{...rec.o,sd});
+  return {rec,r};
+}
+function livePart(picked){
+  if(!LV)return `<p class="mu">Live practice fills in after the next daily update.</p>`;
+  const ctrl=ctrlBlock(`<div class="bar"><button class="btn" data-start="1" ${picked.length?"":"disabled"}>Start live practice for ${picked.length} ticked stock${picked.length==1?"":"s"}</button><span class="mu">The buy happens at the next trading day’s open.</span></div>`);
+  const items=live.map(liveRec);
+  items.forEach(it=>{if(it.r&&!it.r.err&&!it.r.open&&!it.rec.final){it.rec.final={xi:it.r.xi,date:LV.dates[it.r.xi],ex:it.r.ex,why:it.r.why,ret:it.r.ret,pnl:it.r.pnl,entry:it.r.entry,stop:it.r.stop,target:it.r.target,days:it.r.days};liveSave()}});
+  let body="";
+  if(!items.length)body=`<p class="mu">No live practice trades yet. Tick stocks above, set your stop-loss, then press the button.</p>`;
+  else{
+    const ok=items.filter(it=>it.r&&!it.r.err).map(it=>it.r);
+    const rows=items.map(it=>{
+      const rec=it.rec,id=esc(rec.id);
+      if(it.pending)return `<tr><td>${esc(rec.sym)}</td><td colspan="7" class="l mu">Waiting for the next open. Started from the ${dt(rec.createdAsOf)} close.${it.est?` If bought at that close: stop about ₹${num(it.est.stop,2)}${it.est.target?`, target about ₹${num(it.est.target,2)}`:""}.`:""}</td><td><button class="btn" data-rm="${id}">Cancel</button></td></tr>`;
+      if(it.r.err){const f=rec.final;return f?`<tr><td>${esc(rec.sym)}</td><td>${num(f.entry,2)}</td><td class="dn">${num(f.stop,2)}</td><td>${f.target?num(f.target,2):"none"}</td><td class="l">${esc(f.why)} on ${dt(f.date)} at ₹${num(f.ex,2)}</td><td>${f.days}</td><td class="${cls(f.ret)}">${pct(f.ret*100)}</td><td class="${cls(f.pnl)}">${inr(f.pnl)}</td><td><button class="btn" data-rm="${id}">Remove</button></td></tr>`:`<tr><td>${esc(rec.sym)}</td><td colspan="7" class="l mu">${esc(it.r.err)}</td><td><button class="btn" data-rm="${id}">Remove</button></td></tr>`}
+      const r=it.r;
+      return `<tr><td>${esc(rec.sym)}</td><td>${num(r.entry,2)} <small class="mu">${dt(LV.dates[r.ei])}</small></td><td class="dn">${num(r.stop,2)}</td><td>${r.target?num(r.target,2):"none"}</td><td class="l">${r.open?"Open. Latest close ₹"+num(LV.stocks[rec.sym].close[r.xi],2):esc(r.why)+" on "+dt(LV.dates[r.xi])+" at ₹"+num(r.ex,2)}</td><td>${r.days}</td><td class="${cls(r.ret)}">${pct(r.ret*100)}</td><td class="${cls(r.pnl)}">${inr(r.pnl)}</td><td>${r.open?`<button class="btn" data-sell="${id}">Sell at latest close</button>`:`<button class="btn" data-rm="${id}">Remove</button>`}</td></tr>`;
+    }).join("");
+    const tot=ok.reduce((a,r)=>a+r.pnl,0);
+    body=`<div class="sc"><table><thead><tr><th>Stock</th><th>Bought (₹)</th><th>Stop-loss (₹)</th><th>Target (₹)</th><th class="l">Status</th><th>Days</th><th>Return</th><th>Profit or loss</th><th></th></tr></thead><tbody>${rows}${ok.length?`<tr><td><b>Total</b></td><td colspan="6"></td><td class="${cls(tot)}"><b>${inr(tot)}</b></td><td></td></tr>`:""}</tbody></table></div>
+    <div class="two" style="margin-top:12px">${ok.map(r=>`<div><b>${esc(r.sym)}</b> <span class="mu">${esc(r.open?"open":r.why)}</span>${pchart(r)}</div>`).join("")}</div>`;
+  }
+  return `<p class="s">Start a trade now and it is bought at the <b>next trading day’s open</b>. The stop-loss and target are fixed from that real open, and the trade updates each time the daily update adds a new day (about 8 pm IST on trading days). Come back and reload to see it move. Costs and slippage are included, same as the backtest. Trades are saved in <b>this browser only</b>, so they will not show on another phone or computer, and clearing browser data removes them. Nothing here is a real order.</p>${ctrl}${body}
+  <p class="s" style="margin-top:8px">Prices as of ${dt(LV.as_of)}. If a day’s low touches both the stop and the target, the stop is assumed to hit first.</p>`;
+}
+function practice(p){
+  if(!PR&&!LV)return `<div class="box"><h2>Practice trade</h2><p class="mu">This tool fills in after the next daily update.</p></div>`;
+  const picked=[...pk].filter(x=>(pmode=="live"?LV&&LV.stocks[x]:PR&&PR.stocks[x]));
+  const chip=(k,l,s)=>`<button class="chip ${pmode==k?"on":""}" data-pm="${k}">${l}<small>${s}</small></button>`;
+  return `<div class="box"><h2>Practice trade: buy and sell with a stop-loss</h2>
+  <div class="chips">${chip("live","Buy at tomorrow’s open","Live practice, tracked over the coming days")}${chip("past","Buy on a past day","Replay what would have happened")}</div>
+  ${pmode=="live"?livePart(picked):(PR?replayPart(picked):`<p class="mu">Replay fills in after the next daily update.</p>`)}</div>`;
+}
+function picks(){
+  if(!T)return noT();
+  const t=T.techniques.find(x=>x.id=="quality_leaders");
+  if(!t||!t.picks)return `<div class="box"><h2>Top 10 picks</h2><p class="mu">This view fills in after the next daily update.</p></div>`;
+  const p=t.picks,m=t.windows.all,hr=p.hit_rate,md=p.median_days_to_target;
+  const on=p.market_ok;
+  const banner=on?`<div class="note"><b>Market filter is ON.</b> The average liquid stock is above its own 100-day average, so this rule is allowed to buy.</div>`
+   :`<div class="note warn"><b>Market filter is OFF.</b> The average liquid stock is below its 100-day average, so the backtested rule would <b>not buy today</b>. The list below is the current ranking only. In the backtest the filter is what kept losses small in weak markets, so treat these as a watchlist until it turns on.</div>`;
+  const rows=p.rows.map(r=>`<tr><td><label><input type="checkbox" data-pk="${esc(r.symbol)}" ${pk.has(r.symbol)?"checked":""} aria-label="Select ${esc(r.symbol)} for a practice trade"> ${esc(r.symbol)}</label></td><td>${r.days_top10}/20</td><td>${r.streak}</td><td>${r.rank}</td><td>${num(r.close,2)}</td><td class="up">${num(r.target,2)} <small class="mu">(${pct(r.upside_pct)})</small></td><td class="dn">${num(r.stop,2)} <small class="mu">(${pct(r.downside_pct)})</small></td><td>${num(r.from_52w_high_pct,1)}%</td><td>${num(r.ret_12m_pct,0)}%</td><td>${num(r.vol60_pct,1)}%</td><td>${num(r.qty,0)}</td></tr>`).join("");
+  return `<div class="box"><h2>Top 10 picks: ${esc(t.name)}</h2>
+  <p class="s">Ranking at the close of <b>${dt(p.as_of)}</b>. Buy at the next open if you act on it; the table uses the close as the entry price.</p>${banner}
+  <div class="kpis">${kpi("Up to "+p.max_sessions+" sessions","Longest hold (about "+dt(p.latest_exit)+")")}${kpi(dt(p.review_date),"Next review: drop out of the top 25 and you sell")}${kpi(N(m.win_rate_pct,0,"%"),"Winning trades in the backtest")}${kpi(N(m.avg_win_pct,1,"%")+" / "+N(m.avg_loss_pct,1,"%"),"Average win / average loss")}</div>
+  ${p.rows.length?`<div class="sc"><table><thead><tr><th>Stock</th><th>Days in top 10 (last 20)</th><th>Days in a row</th><th>Rank today</th><th>Close (₹)</th><th>Target (₹)</th><th>Stop-loss (₹)</th><th>From 52-week high</th><th>12-month return</th><th>Daily swing (60d)</th><th>Quantity</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="mu">No ranked stocks today.</p>`}
+  <p class="s" style="margin-top:8px">Quantity is sized so a stop-loss costs about ${T.config.risk_pct}% of ₹${num(T.config.capital/1e5,1)} lakh, capped at ${T.config.max_position_pct}% of capital per stock. Tick stocks to try them in the practice trade below.</p>
+  <p class="s">The list is always the 10 best-ranked stocks today, shown with the ones that have stayed in the top 10 on the most days first. In past tests, staying longer in the top 10 did not clearly mean better returns: stocks new to the list did about as well. Treat it as a sign of a steady ranking, not as a stronger buy.</p></div>
+  ${practice(p)}
+  <div class="box"><h2>How to read the target and holding period</h2><ul>
+  <li><b>Target</b> is ${p.target_atr} times the stock’s 14-day average true range above the close. <b>Stop-loss</b> is ${p.stop_atr} times below it. Both scale with how much each stock normally moves.</li>
+  <li><b>Chance of reaching the target.</b> Measured in Dec 2026 across this rule’s past trades, price touched the target before the stop in about ${hr["2019-23"]}% of cases in 2019-23 and ${hr["2024-26"]}% in 2024-26, usually after ${md["2019-23"]} to ${md["2024-26"]} trading days. The stop was hit first more often than that in 2024-26, so expect several of the ten to be stopped out.</li>
+  <li><b>Holding period.</b> The backtest averaged ${N(m.avg_days,0)} trading days (about ${N(m.avg_days/5,0)} weeks). Losers were usually stopped out within about 13 sessions, winners often ran the full ${p.max_sessions}. Winners are not sold at the target: the rule holds until the stock leaves the top 25 at a month end or ${p.max_sessions} sessions pass. The backtest did not use the target as an exit, so selling at it would change these results.</li>
+  <li><b>Why these stocks.</b> They rank best on three equally weighted measures: closeness to the 52-week high, return over months 2 to 12 back, and a calm 60-day price record. Only stocks above their 200-day average are ranked.</li>
+  <li><b>Track record.</b> ${N(m.cagr_pct,1,"%")} a year over the full history with a ${N(m.max_drawdown_pct,1,"%")} worst drawdown, and ${N(t.windows["3Y"].cagr_pct,1,"%")} a year over the last 3 years. See the Leaderboard for other periods.</li></ul></div>`;
+}
 function screens(){
   return T.techniques.filter(t=>t.screen).map(t=>`<div class="box"><h2>Near the floor of their range: ${esc(t.name)}</h2>
    <p class="s">A watchlist, not a buy list. These liquid stocks are in a sideways range and sit in its lowest quarter at the close of ${dt(T.as_of)}. "Waiting" means no bounce yet, so the technique would not buy.</p>
@@ -244,14 +380,21 @@ function stockTab(){
 }
 function render(){
   status();nav();CH=null;
-  $("main").innerHTML=({mkt,board,stock:stockTab,sig:sigs,open:opens,closed:closeds,health})[tab]();
+  $("main").innerHTML=({mkt,board,stock:stockTab,picks,sig:sigs,open:opens,closed:closeds,health})[tab]();
   bindChart();
 }
 $("nav").onclick=e=>{const b=e.target.closest("[data-k]");if(b){tab=b.dataset.k;render()}};
 $("main").onclick=e=>{
   let b=e.target.closest("[data-p]");if(b&&!b.disabled){per=b.dataset.p;render();return}
   b=e.target.closest("[data-t]");if(b){sel=b.dataset.t;render();return}
-  b=e.target.closest("[data-tbl]");if(b){asTable=!asTable;render()}
+  b=e.target.closest("[data-tbl]");if(b){asTable=!asTable;render();return}
+  b=e.target.closest("[data-pm]");if(b){pmode=b.dataset.pm;render();return}
+  b=e.target.closest("[data-start]");if(b&&!b.disabled&&LV){
+    const base={sm:popt.sm,sa:popt.sa,sp:popt.sp,tm:popt.tm,ta:popt.ta,tp:popt.tp,md:popt.md,amt:popt.amt};
+    [...pk].filter(x=>LV.stocks[x]).forEach(sym=>{if(!live.some(r=>r.sym==sym&&r.createdAsOf==LV.as_of))live.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),sym,createdAsOf:LV.as_of,o:{...base},sellDate:null,final:null})});
+    liveSave();render();return}
+  b=e.target.closest("[data-sell]");if(b){const r=live.find(x=>x.id==b.dataset.sell);if(r){r.sellDate=LV.as_of;liveSave();render()}return}
+  b=e.target.closest("[data-rm]");if(b){live=live.filter(x=>x.id!=b.dataset.rm);liveSave();render()}
 };
 $("main").onkeydown=e=>{if(e.key=="Enter"){const b=e.target.closest&&e.target.closest("tr[data-t]");if(b){sel=b.dataset.t;render()}}};
 $("main").onchange=e=>{
@@ -259,6 +402,10 @@ $("main").onchange=e=>{
   if(e.target.id=="cf"){closedF=e.target.value;render()}
   if(e.target.id=="sym"){sym=e.target.value.trim().toUpperCase();render()}
   if(e.target.id=="amt"){amt=e.target.value;render()}
+  const d=e.target.dataset;
+  if(d.pk){e.target.checked?pk.add(d.pk):pk.delete(d.pk);render();return}
+  if(d.pe){pe=+e.target.value;popt.sd=-1;render();return}
+  if(d.po){const k=d.po,v=e.target.value;popt[k]=["sm","tm"].includes(k)?v:+v;if(k=="sd"&&+v<0)popt.sd=-1;render()}
 };
 load();
 </script></body></html>
