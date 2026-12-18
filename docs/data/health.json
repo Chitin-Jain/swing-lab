@@ -1,12 +1,12 @@
 {
- "as_of": "2026-12-17",
- "generated_at": "2026-12-17T20:44+05:30",
+ "as_of": "2026-12-18",
+ "generated_at": "2026-12-18T20:41+05:30",
  "overall": "PASS",
  "checks": [
   {
    "check": "Latest price date is recent",
    "status": "Pass",
-   "detail": "Latest data is for 2026-12-17 (0 days ago)"
+   "detail": "Latest data is for 2026-12-18 (0 days ago)"
   },
   {
    "check": "No gaps longer than 7 days (last 90 days)",
@@ -21,7 +21,7 @@
   {
    "check": "Stock count on latest day is normal",
    "status": "Pass",
-   "detail": "2808 stocks against a typical 2726"
+   "detail": "2803 stocks against a typical 2740"
   },
   {
    "check": "Only EQ series stocks included",
@@ -46,12 +46,12 @@
   {
    "check": "No unexplained one-day moves above 25% on latest day",
    "status": "Warn",
-   "detail": "Review: LALBABA"
+   "detail": "Review: ATOMBERG, CHOICEIN"
   },
   {
    "check": "Corporate actions detected and auto-adjusted today",
    "status": "Pass",
-   "detail": "None today"
+   "detail": "1 stocks: CHOICEIN"
   },
   {
    "check": "No unexplained one-day moves above 40% after split adjustment (last 400 days)",
